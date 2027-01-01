@@ -15,9 +15,13 @@
 
 # ---- Arquitetura: ARMv7-A softfp (NUNCA armhf) ----
 # K2L = quad Cortex-A7 1.0 GHz (vfpv3/vfpv4/neon confirmados na spec §1).
-# Em Buildroot moderno softfp = modo de FPU (sem *_HFP no nome).
+# Em Buildroot moderno: FPU = "Floating point strategy" (NEON_VFPV4) e o
+# ABI fica no "Target ABI": BR2_ARM_EABI => softfp (args FP em regs de
+# inteiro). O padrao com FPU e EABIHF (hard), que a TV (softfp) NAO aceita
+# ao encadear libs do sistema (ex.: libEGL da LG). Entao forcamos EABI.
 BR2_arm=y
 BR2_cortex_a7=y
+BR2_ARM_EABI=y
 BR2_ARM_FPU_NEON_VFPV4=y
 BR2_ENDIAN="LITTLE"
 
@@ -29,9 +33,11 @@ BR2_INSTALL_LIBSTDCPP=y
 BR2_USE_WCHAR=y
 BR2_TOOLCHAIN_HAS_THREADS=y
 BR2_TOOLCHAIN_HAS_THREADS_NPTL=y
-# Headers do kernel: fixados em 3.10 (o da TV). Símbolos verificados no
-# Buildroot 2024.02 (package/linux-headers/Config.in.host — é opção direta
-# da escolha de headers quando o kernel não é construído pelo BR).
+# Headers do kernel: fixados em 3.10 (o da TV). No Buildroot 2024.02 o
+# caminho é: escolher "Manually specified Linux version" (BR2_KERNEL_HEADERS_VERSION),
+# dar a versão exata e selecionar a série CUSTOM_3_10 por baixo.
+BR2_KERNEL_HEADERS_VERSION=y
+BR2_DEFAULT_KERNEL_VERSION="3.10.108"
 BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_3_10=y
 # glibc: mínimo saneado p/ sysroot enxuto
 BR2_TOOLCHAIN_BUILDROOT_LOCALE=n
@@ -46,9 +52,9 @@ BR2_DOWNLOAD_FORCE_CHECK_HASHES=n
 # ---- Rede / TLS (spec: OpenSSL 3.x + CAs próprios) ----
 BR2_PACKAGE_OPENSSL=y
 BR2_PACKAGE_CA_CERTIFICATES=y
-BR2_PACKAGE_LIBGLIB_NETWORKING=y
+BR2_PACKAGE_GLIB_NETWORKING=y
 BR2_PACKAGE_LIBSOUP3=y
-BR2_PACKAGE_LIBNGHTTP2=y
+BR2_PACKAGE_NGHTTP2=y
 BR2_PACKAGE_ZLIB=y
 
 # ---- Gráficos / texto ----
@@ -101,7 +107,7 @@ BR2_PACKAGE_GST1_PLUGINS_BASE_PLUGIN_AUDIOCONVERT=y
 BR2_PACKAGE_GST1_PLUGINS_BASE_PLUGIN_AUDIORESAMPLE=y
 BR2_PACKAGE_GST1_PLUGINS_BASE_PLUGIN_PLAYBACK=y
 BR2_PACKAGE_GST1_PLUGINS_BASE_PLUGIN_TYPEFIND=y
-BR2_PACKAGE_GST1_PLUGINS_BASE_PLUGIN_VIDEOCONVERT=y
+# videoconvert+videoscale fundidos em _PLUGIN_VIDEOCONVERTSCALE (default y) no 2024.02
 BR2_PACKAGE_GST1_PLUGINS_GOOD=y
 BR2_PACKAGE_GST1_PLUGINS_GOOD_PLUGIN_ISOMP4=y
 BR2_PACKAGE_GST1_PLUGINS_GOOD_PLUGIN_MATROSKA=y
@@ -112,8 +118,8 @@ BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_HLS=y
 BR2_PACKAGE_GST1_LIBAV=y
 
 # ---- Rootfs: só tar.gz (o empacotador .ipk lê daqui) ----
-BR2_TARGET_ROOTFS_TARBALL=y
-BR2_TARGET_ROOTFS_TARBALL_GZIP=y
+BR2_TARGET_ROOTFS_TAR=y
+BR2_TARGET_ROOTFS_TAR_GZIP=y
 BR2_TARGET_ROOTFS_CPIO=n
 BR2_TARGET_ROOTFS_EXT4=n
 BR2_TARGET_ROOTFS_SQUASHFS=n
