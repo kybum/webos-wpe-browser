@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>PROBE3</title></head>
+<body style="font:34px sans-serif;background:#0a0a2a;color:#fff;padding:18px">
+<h2 style="color:#8ef;margin:0 0 8px">Probe video + DRM</h2>
+<video id="v" width="700" height="394" muted autoplay playsinline style="background:#000"></video>
+<pre id="out" style="font-size:28px;line-height:1.35;margin-top:12px">iniciando...</pre>
+<script>
+var L=[];
+function p(k){ L.push(k); out.textContent=L.slice(-7).join('\n'); console.log('PROBE| '+k); }
+p('UA '+navigator.userAgent.slice(0,60));
+p('MediaSource '+('MediaSource' in window));
+var v=document.getElementById('v'), n=0, started=Date.now();
+v.addEventListener('loadedmetadata',function(){p('metadata '+v.videoWidth+'x'+v.videoHeight+' dur='+v.duration.toFixed(1));});
+v.addEventListener('canplay',function(){p('CANPLAY em '+(Date.now()-started)+'ms');});
+v.addEventListener('playing',function(){p('PLAYING!');});
+v.addEventListener('waiting',function(){p('buffering t='+v.currentTime.toFixed(1));});
+v.addEventListener('error',function(){p('ERRO video code='+v.error.code+' src='+(v.currentSrc||'-').slice(0,40));});
+v.addEventListener('timeupdate',function(){ n++; if(n%50===0) p('t='+v.currentTime.toFixed(1)+'s'); });
+v.src='https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4';
+setTimeout(function(){
+  p('--- agora EME ---');
+  if(!navigator.requestMediaKeySystemAccess){ p('EME: sem API'); return; }
+  var cfg=[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4;codecs="avc1.42E01E"'}]}];
+  navigator.requestMediaKeySystemAccess('com.widevine.alpha',cfg).then(
+    function(a){p('Widevine GRANTED');}, function(e){p('Widevine REJECTED '+(e&&e.name));});
+  navigator.requestMediaKeySystemAccess('org.w3.clearkey',cfg).then(
+    function(a){p('ClearKey GRANTED');}, function(e){p('ClearKey REJECTED '+(e&&e.name));});
+}, 14000);
+</script></body></html>
