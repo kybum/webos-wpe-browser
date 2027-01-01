@@ -41,7 +41,20 @@ fi
 BR=$WORK/buildroot
 if [ ! -d "$BR" ]; then
   echo "== Clonando Buildroot ($BRANCH) =="
-  git clone --depth 1 --branch "$BRANCH" https://git.busybox.net/buildroot "$BR"
+  # URL canônico + mirrors de fallback (o antigo git.busybox.net saiu do ar).
+  cloned=0
+  for url in \
+    https://github.com/buildroot/buildroot.git \
+    https://git.buildroot.net/buildroot \
+    https://git.busybox.net/buildroot ; do
+    echo "-- tentando $url"
+    if git clone --depth 1 --branch "$BRANCH" "$url" "$BR"; then
+      cloned=1; break
+    else
+      rm -rf "$BR"
+    fi
+  done
+  [ "$cloned" = "1" ] || { echo "ERRO: falhou clonar Buildroot em todos os mirrors"; exit 1; }
 fi
 
 cp "$ROOT/buildroot/webos34_wpe_defconfig" "$BR/configs/webos34_wpe_defconfig"
