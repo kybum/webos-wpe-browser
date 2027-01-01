@@ -1,0 +1,51 @@
+name: build-wpe-ipk
+
+on:
+  workflow_dispatch:
+    inputs:
+      br_branch:
+        description: "Branch do Buildroot"
+        default: "2024.02.x"
+      sdk_tag:
+        description: "Release webosbrew/native-toolchain"
+        default: "webos-d7ed7ee.6"
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 420
+    env:
+      BRANCH: ${{ inputs.br_branch || '2024.02.x' }}
+      SDK_TAG: ${{ inputs.sdk_tag || 'webos-d7ed7ee.6' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependências do host
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bzip2 cpio curl file patchelf rsync tar unzip wget \
+            python3 pkg-config libelf-dev
+
+      - name: Cache (SDK + downloads + ccache)
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/buildroot/dl
+            ~/.ccache
+            /opt/wpe-sdk
+            /opt/wpe-sysroot
+          key: wpe-${{ env.BRANCH }}-${{ hashFiles('buildroot/webos34_wpe_defconfig', 'scripts/build.sh') }}
+          restore-keys: wpe-
+
+      - name: Build (SDK + Buildroot + .ipk)
+        run: bash scripts/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wpebrowser-ipk
+          path: |
+            output/*.ipk
+            buildroot/effective.config

@@ -1,0 +1,16 @@
+{
+  "id": "com.custom.wpebrowser",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "type": "native",
+  "main": "bin/run.sh",
+  "title": "WPE Browser",
+  "icon": "icon/icon.png",
+  "noBackdrop": true,
+  "noExistsPointer": true,
+  "splashImage": "",
+  "splashBackground": "#141414",
+  "bgColor": "#141414",
+  "appDescription": "Navegador WPE WebKit (Cog) para webOS 3.4 / K2L — abre a Max com bypass de DRM",
+  "requiredMemory": 64
+}
